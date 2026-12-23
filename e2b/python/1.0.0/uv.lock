@@ -25,7 +25,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "agent-sandbox-python-sdk", git = "https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git?rev=5d6dafeff6f3aabe1313eb455adcd9b70400b846" },
+    { name = "agent-sandbox-python-sdk", git = "https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git?rev=1e210e38bd6cbf600352fe57550d0016728cac4d" },
     { name = "e2b", specifier = "==2.51.0" },
     { name = "packaging", specifier = ">=24.1" },
     { name = "pyqwest", specifier = ">=0.10,<0.11" },
@@ -36,8 +36,8 @@ dev = [{ name = "pytest", specifier = ">=8.3,<10" }]
 
 [[package]]
 name = "agent-sandbox-python-sdk"
-version = "0.0.1rc1"
-source = { git = "https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git?rev=5d6dafeff6f3aabe1313eb455adcd9b70400b846#5d6dafeff6f3aabe1313eb455adcd9b70400b846" }
+version = "0.0.1"
+source = { git = "https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git?rev=1e210e38bd6cbf600352fe57550d0016728cac4d#1e210e38bd6cbf600352fe57550d0016728cac4d" }
 dependencies = [
     { name = "alibabacloud-credentials" },
     { name = "alibabacloud-tea-openapi" },

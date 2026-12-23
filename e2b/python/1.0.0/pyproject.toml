@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = [
-    "agent-sandbox-python-sdk>=0.0.1rc1",
+    "agent-sandbox-python-sdk>=0.0.1",
     "e2b==2.51.0",
     "packaging>=24.1",
     "pyqwest>=0.10,<0.11",
@@ -32,4 +32,4 @@ testpaths = ["tests"]
 addopts = "--import-mode=importlib"
 
 [tool.uv.sources]
-agent-sandbox-python-sdk = { git = "https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git", rev = "5d6dafeff6f3aabe1313eb455adcd9b70400b846" }
+agent-sandbox-python-sdk = { git = "https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git", rev = "1e210e38bd6cbf600352fe57550d0016728cac4d" }
