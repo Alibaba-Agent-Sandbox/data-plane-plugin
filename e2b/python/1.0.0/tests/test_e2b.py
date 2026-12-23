@@ -12,11 +12,17 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from agent_sandbox_sdk import AgentSandbox, DataConnectionUnavailable
+from alibabacloud_credentials.client import Client as CredentialClient
+from alibabacloud_credentials.models import Config
 from e2b import SandboxException
 from e2b.sandbox_async.filesystem.filesystem import Filesystem as AsyncFilesystem
 from e2b.sandbox_sync.filesystem.filesystem import Filesystem
 
 from agent_sandbox_e2b import AsyncE2BSandbox, E2BPlugin, E2BSandbox
+
+
+SANDBOXES = "/pop/2026-12-15/teams/team/sandboxes"
+CONNECT = SANDBOXES + "/owned/action/connect"
 
 
 def frame(flags, payload):
@@ -33,6 +39,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         if status == 307:
             self.send_header("Location", self.server.state.control + "/redirected")
+        if self.path == "/health" and self.server.state.health_version:
+            self.send_header("X-Envd-Version", self.server.state.health_version)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Request-Id", f"request-{len(self.server.state.calls)}")
@@ -55,20 +63,25 @@ class Handler(BaseHTTPRequestHandler):
         body = self.read_body()
         headers = {k.lower(): v for k, v in self.headers.items()}
         self.server.state.calls.append((self.command, path, headers, body))
-        if self.server.is_control != path.startswith("/sandboxes"):
+        if self.server.is_control != path.startswith(SANDBOXES):
             return self.reply({"message": "wrong endpoint"}, 400)
-        if path.startswith("/sandboxes"):
-            if headers.get("x-api-key") != "control-only":
-                return self.reply({"message": "missing team key"}, 401)
-            if self.command == "DELETE":
-                return self.reply(b"", 204)
-            if path not in ("/sandboxes", "/sandboxes/owned/connect"):
+        if self.server.is_control:
+            if "Credential=local-example" not in headers.get("authorization", "") or "x-api-key" in headers:
+                return self.reply({"message": "missing POP signature"}, 401)
+            envelope = {"code": "OK", "message": "success", "requestId": f"request-{len(self.server.state.calls)}"}
+            if self.command == "DELETE" and path == SANDBOXES + "/owned":
+                return self.reply(envelope)
+            if path not in (SANDBOXES, CONNECT):
                 return self.reply({}, 404)
             self.server.state.generation += 1
-            receipt = {"sandboxID": "owned", "domain": "local.example", "trafficAccessToken": "ports-only"}
+            receipt = {
+                "sandboxId": "owned", "teamId": "team", "state": "running",
+                "autoResume": False, "onTimeout": "kill", "domain": "local.example",
+                "trafficAccessToken": "ports-only", "accessToken": f"instance-{self.server.state.generation}",
+            }
             if self.server.state.envd:
-                receipt.update(envdVersion="0.6.1", envdAccessToken=f"instance-{self.server.state.generation}")
-            return self.reply(receipt, 201 if path == "/sandboxes" else 200)
+                receipt["envdVersion"] = "0.6.1"
+            return self.reply({**envelope, "sandbox": receipt})
         if headers.get("x-access-token") != f"instance-{self.server.state.generation}":
             return self.reply({"message": "missing instance token"}, 401)
         if path == "/health":
@@ -101,6 +114,7 @@ def peer():
     data.origin = f"http://127.0.0.1:{data.server_port}"
     data.control = f"http://127.0.0.1:{control.server_port}"
     data.envd = True
+    data.health_version = None
     data.redirect = False
     data.files = {}
     data.calls = []
@@ -122,8 +136,9 @@ def peer():
 
 
 def cloud(peer, **options):
-    return AgentSandbox(endpoint="sandbox.cn-test.aliyuncs.com", sandbox_endpoint=peer.control,
-                        api_key="control-only", api_key_team_id="team", api_headers={"X-Local": "control-header"},
+    credential = CredentialClient(Config(type="access_key", access_key_id="local-example",
+                                         access_key_secret="local-signing-fixture"))
+    return AgentSandbox(endpoint=peer.control, credential=credential, api_headers={"X-Local": "control-header"},
                         request_timeout=3, retries=0, proxy="", **options)
 
 
@@ -140,6 +155,7 @@ def test_public_roundtrip(peer, asynchronous, monkeypatch):
     async def workflow():
         sb = await call(resource.create(template_id="base", team_id="team"))
         assert isinstance(sb, AsyncE2BSandbox if asynchronous else E2BSandbox)
+        assert (sb.sandbox_id, sb.team_id, sb.result.request_id) == ("owned", "team", "request-1")
         assert isinstance(sb.files, AsyncFilesystem if asynchronous else Filesystem)
         assert sb.files is sb.files and sb.pty is sb.pty and sb.git is sb.git
         assert not hasattr(sb.data, "kill")
@@ -154,6 +170,7 @@ def test_public_roundtrip(peer, asynchronous, monkeypatch):
         assert (result.exit_code, result.stdout) == (0, "ready")
         original = sb.files
         assert await call(sb.connect()) is sb and sb.files is not original
+        assert sb.result.request_id == "request-5"
         assert await call(sb.is_running()) is True
         view = sb.with_options(request_timeout=1)
         assert view.connection_config.request_timeout == 1
@@ -169,17 +186,23 @@ def test_public_roundtrip(peer, asynchronous, monkeypatch):
 
     asyncio.run(workflow())
     assert [(method, route) for method, route, _, _ in peer.calls] == [
-        ("POST", "/sandboxes"), ("POST", "/files"), ("GET", "/files"),
-        ("POST", "/process.Process/Start"), ("POST", "/sandboxes/owned/connect"),
-        ("GET", "/health"), ("POST", "/files"), ("GET", "/files"), ("DELETE", "/sandboxes/owned"),
+        ("POST", SANDBOXES), ("POST", "/files"), ("GET", "/files"),
+        ("POST", "/process.Process/Start"), ("POST", CONNECT),
+        ("GET", "/health"), ("POST", "/files"), ("GET", "/files"), ("DELETE", SANDBOXES + "/owned"),
     ]
-    assert json.loads(peer.calls[0][-1]) == {"templateID": "base", "secure": True}
+    assert json.loads(peer.calls[0][-1]) == {"templateId": "base"}
+    assert [headers["x-acs-action"] for _, path, headers, _ in peer.calls if path.startswith(SANDBOXES)] == [
+        "CreateSandbox", "ConnectSandbox", "DeleteSandbox",
+    ]
     assert json.loads(peer.calls[3][-1][5:])["process"]["args"][-1] == "printf ready"
     for index, (_, path, headers, _) in enumerate(peer.calls):
-        origin = peer.control if path.startswith("/sandboxes") else peer.origin
+        origin = peer.control if path.startswith(SANDBOXES) else peer.origin
         assert headers["host"] == urlsplit(origin).netloc
         assert "ports-only" not in headers.values() and "ambient-key" not in headers.values()
-        if path.startswith("/sandboxes"):
+        if path.startswith(SANDBOXES):
+            assert headers["x-acs-version"] == "2026-12-15" and headers["x-acs-date"]
+            assert headers["authorization"].startswith("ACS3-HMAC-SHA256 Credential=local-example,")
+            assert "SignedHeaders=" in headers["authorization"]
             assert "x-access-token" not in headers and headers["x-local"] == "control-header"
         else:
             assert headers["x-access-token"] == ("instance-1" if index < 4 else "instance-2")
@@ -205,9 +228,11 @@ def test_missing_service_or_unconfirmed_route_keeps_control_handle(peer, envd):
     sb = client.Sandbox.create(template_id="base", team_id="team", envd_url=None if envd else peer.origin)
     with pytest.raises(DataConnectionUnavailable, match="envd_url" if envd else "envd_version"):
         _ = sb.files
-    assert sb.sandbox_id == "owned" and len(peer.calls) == 1
+    assert sb.sandbox_id == "owned"
     sb.kill()
-    assert [row[0] for row in peer.calls] == ["POST", "DELETE"]
+    # POP omits envdVersion on some connections. A trusted route permits one
+    # health read, but this listener provides no version header.
+    assert [row[1] for row in peer.calls] == [SANDBOXES, *([] if envd else ["/health"]), SANDBOXES + "/owned"]
 
 
 @pytest.mark.parametrize("asynchronous", [False, True], ids=["sync", "async"])
@@ -227,4 +252,30 @@ def test_envd_redirect_does_not_send_instance_headers_to_control(peer, asynchron
                     sb.is_running()
 
     asyncio.run(workflow())
-    assert [path for _, path, _, _ in peer.calls] == ["/sandboxes/owned/connect", "/health"]
+    assert [path for _, path, _, _ in peer.calls] == [CONNECT, "/health"]
+
+
+@pytest.mark.parametrize("asynchronous", [False, True], ids=["sync", "async"])
+def test_discovered_envd_version_reaches_installed_plugin(peer, asynchronous):
+    peer.envd = False
+    peer.health_version = "0.6.1-microsandbox-20260602"
+    client = cloud(peer, data_plane=E2BPlugin(), sandbox_url=peer.origin)
+    resource = client.AsyncSandbox if asynchronous else client.Sandbox
+    peer.files["/tmp/version.txt"] = b"version found"
+
+    async def call(value):
+        return await value if inspect.isawaitable(value) else value
+
+    async def workflow():
+        sb = await call(resource.connect("owned", team_id="team"))
+        try:
+            assert await call(sb.files.read("/tmp/version.txt")) == "version found"
+            assert sb.result.request_id == "request-1"
+        finally:
+            await call(sb.kill())
+
+    asyncio.run(workflow())
+    assert [p for _, p, _, _ in peer.calls] == [CONNECT, "/health", "/files", SANDBOXES + "/owned"]
+    for _, _, headers, _ in peer.calls[1:3]:
+        assert headers["x-access-token"] == "instance-1"
+        assert not headers.keys() & {"authorization", "x-api-key", "x-local"}

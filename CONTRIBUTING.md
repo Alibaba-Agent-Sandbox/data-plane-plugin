@@ -2,7 +2,7 @@
 
 Keep each package under `<protocol>/<language>/<plugin-version>/`. A version identifies the plugin distribution. The host SDK and the service protocol have separate versions.
 
-Use the [public Python extension API](https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk/blob/5d6dafeff6f3aabe1313eb455adcd9b70400b846/docs/sandbox.md#为沙箱选择数据面插件). A plugin provides a sync and an async handle class plus two local constructors. Both constructors are ordinary functions. The async constructor returns a client with async operations. Use the connection for the current sandbox only and release local resources through `close` or `aclose` if needed.
+Use the [public Python extension API](https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk/blob/1e210e38bd6cbf600352fe57550d0016728cac4d/docs/client-options.md#为沙箱选择数据面插件). A plugin provides a sync and an async handle class plus two local constructors. Both constructors are ordinary functions. The async constructor returns a client with async operations. Use the connection for the current sandbox only and release local resources through `close` or `aclose` if needed.
 
 A template can expose just its business service. The following example provides a report URL without adding a file or command interface.
 

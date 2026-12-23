@@ -8,10 +8,10 @@ Use the Agent Sandbox SDK to create, connect to and release instances. Select on
 | --- | --- | --- | --- | --- |
 | E2B-compatible envd | Python 3.10+ | [1.0.0](e2b/python/1.0.0/README.md) | `agent_sandbox_e2b.E2BPlugin` | Files, commands, terminal, Git, health and URLs |
 
-Install the matching SDK and plugin from the root of this checkout in a fresh virtual environment. SDK tag `v0.0.1-preview.1` predates the plugin API.
+Install the matching SDK and plugin from the root of this checkout in a fresh virtual environment. The pinned commit on the SDK’s `0.0.1` branch includes the plugin API. Use RAM credentials and a region serving the Sandbox `2026-12-15` control API.
 
 ```bash
-python -m pip install "agent-sandbox-python-sdk @ git+https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git@5d6dafeff6f3aabe1313eb455adcd9b70400b846" ./e2b/python/1.0.0
+python -m pip install "agent-sandbox-python-sdk @ git+https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git@1e210e38bd6cbf600352fe57550d0016728cac4d" ./e2b/python/1.0.0
 python -c "from agent_sandbox_e2b import E2BPlugin; print(E2BPlugin.__name__)"
 ```
 

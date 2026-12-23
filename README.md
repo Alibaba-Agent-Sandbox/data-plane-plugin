@@ -10,10 +10,10 @@
 
 ### 从本地源码安装
 
-进入本仓库根目录，使用新的 Python 虚拟环境安装配套的 SDK 源码和插件。SDK 固定标签 `v0.0.1-preview.1` 尚未提供插件接口。
+进入本仓库根目录，使用新的 Python 虚拟环境安装配套的 SDK 源码和插件。选用含有插件接口的 SDK `0.0.1` 分支提交。实例管理需要支持 Sandbox `2026-12-15` 的地域和已授权的 RAM 身份。
 
 ```bash
-python -m pip install "agent-sandbox-python-sdk @ git+https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git@5d6dafeff6f3aabe1313eb455adcd9b70400b846" ./e2b/python/1.0.0
+python -m pip install "agent-sandbox-python-sdk @ git+https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git@1e210e38bd6cbf600352fe57550d0016728cac4d" ./e2b/python/1.0.0
 python -c "from agent_sandbox_e2b import E2BPlugin; print(E2BPlugin.__name__)"
 ```
 
