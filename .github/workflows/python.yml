@@ -1,0 +1,35 @@
+name: Python plugin
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  e2b:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    defaults:
+      run:
+        working-directory: e2b/python/1.0.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install uv==0.11.28
+      - run: uv sync --locked --group dev --python "$(command -v python)"
+      - run: uv build --wheel
+      - name: Check installed package from outside the source tree
+        run: |
+          uv pip install --python .venv/bin/python --no-deps --reinstall dist/*.whl
+          uv pip check --python .venv/bin/python
+          package="$PWD"
+          cd "$RUNNER_TEMP"
+          "$package/.venv/bin/python" -I -m pytest -q "$package/tests"
+      - name: Verify inferred client types
+        if: matrix.python == '3.12'
+        run: uvx --from mypy==2.5.0 mypy --python-executable=.venv/bin/python --follow-imports=silent tests/typing_contract.py

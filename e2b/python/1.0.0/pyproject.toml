@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling==1.28.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-sandbox-e2b"
+version = "1.0.0"
+description = "E2B data-plane plugin for the Agent Sandbox Python SDK"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+    "agent-sandbox-python-sdk>=0.0.1rc1",
+    "e2b==2.51.0",
+    "packaging>=24.1",
+    "pyqwest>=0.10,<0.11",
+]
+
+[project.urls]
+Repository = "https://github.com/Alibaba-Agent-Sandbox/data-plane-plugin"
+Issues = "https://github.com/Alibaba-Agent-Sandbox/data-plane-plugin/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_sandbox_e2b"]
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+
+[tool.uv.sources]
+agent-sandbox-python-sdk = { git = "https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git", rev = "5d6dafeff6f3aabe1313eb455adcd9b70400b846" }
