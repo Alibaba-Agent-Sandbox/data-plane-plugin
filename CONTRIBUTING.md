@@ -2,7 +2,9 @@
 
 Keep each package under `<protocol>/<language>/<plugin-version>/`. A version identifies the plugin distribution. The host SDK and the service protocol have separate versions.
 
-Use the [public Python extension API](https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk/blob/1e210e38bd6cbf600352fe57550d0016728cac4d/docs/client-options.md#为沙箱选择数据面插件). A plugin provides a sync and an async handle class plus two local constructors. Both constructors are ordinary functions. The async constructor returns a client with async operations. Use the connection for the current sandbox only and release local resources through `close` or `aclose` if needed.
+Use the [public Python extension API](https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk/blob/d53334a1e7570030b16141f35106660a20484b2e/docs/client-options.md#为沙箱选择数据面插件). A plugin provides a sync and an async handle class plus two local constructors. Both constructors are ordinary functions. The async constructor returns a client with async operations. Use the connection for the current sandbox only and release local resources through `close` or `aclose` if needed.
+
+The default `access="traffic"` passes the business credential only for a verified route. The instance protocol uses `access="instance"` to receive the separate instance credential. An optional `prepare` or `prepare_async` hook runs once after a successful remote create or connect. It may return a new connection with a refined `service_version`. Keep the handle usable for cleanup on failure. Local binding and option views skip this remote preparation.
 
 A template can expose just its business service. The following example provides a report URL without adding a file or command interface.
 
@@ -42,4 +44,4 @@ uv pip install --python .venv/bin/python --no-deps --reinstall dist/*.whl
 
 Keep runtime code independent of sibling directories. Pin the SDK source used to test the distribution in the package lock. Add an installed-wheel regression for new behavior. Use a feature branch and a pull request with the test scope, limitations and any required host changes. Retain attribution when adapting existing code.
 
-The Git and transport helpers in E2B Python 1.0.0 are adapted from the [Agent Sandbox Python SDK](https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk/tree/cb0c63a7b0fbc6cac71267b842672a8441439417/src/agent_sandbox_sdk) under [Apache-2.0](LICENSE).
+The discovery, file metadata and test helpers are adapted from the [0.0.1 SDK](https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk/tree/1e210e38bd6cbf600352fe57550d0016728cac4d) under [Apache-2.0](LICENSE). The Git and transport helpers in E2B Python 1.0.0 are adapted from the [Agent Sandbox Python SDK](https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk/tree/cb0c63a7b0fbc6cac71267b842672a8441439417/src/agent_sandbox_sdk) under [Apache-2.0](LICENSE).

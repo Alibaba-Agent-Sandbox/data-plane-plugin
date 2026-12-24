@@ -7,12 +7,12 @@
 插件版本与 SDK 的版本号分别管理。以下命令固定了 SDK `0.0.1` 分支中提供 `DataPlanePlugin` 的提交。在本目录中激活新的虚拟环境后运行。
 
 ```bash
-python -m pip install "agent-sandbox-python-sdk @ git+https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git@1e210e38bd6cbf600352fe57550d0016728cac4d" .
+python -m pip install "agent-sandbox-python-sdk @ git+https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git@d53334a1e7570030b16141f35106660a20484b2e" .
 ```
 
 已在本地取得配套 SDK 提交和插件源码时，也可以从 SDK 仓库根目录运行 `python -m pip install . ../data-plane-plugin/e2b/python/1.0.0`。安装不会修改模板，也不会为其他客户端自动选择插件。
 
-从 [Agent Sandbox 控制台](https://console.aliyun.com/sandbox) 选择已开放 Sandbox `2026-12-15` 的地域和 Team。按[凭据配置指南](https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk/blob/1e210e38bd6cbf600352fe57550d0016728cac4d/docs/configuration.md)配置 RAM 身份并设置以下环境变量。同步示例需要在该 Team 创建和删除实例的权限，异步示例需要连接指定实例的权限。客户端默认从阿里云凭据链取得签名凭据。
+从 [Agent Sandbox 控制台](https://console.aliyun.com/sandbox) 选择已开放 Sandbox `2026-12-15` 的地域和 Team。按[凭据配置指南](https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk/blob/d53334a1e7570030b16141f35106660a20484b2e/docs/configuration.md)配置 RAM 身份并设置以下环境变量。同步示例需要在该 Team 创建和删除实例的权限，异步示例需要连接指定实例的权限。客户端默认从阿里云凭据链取得签名凭据。
 
 | 环境变量 | 用途 |
 | --- | --- |
@@ -68,11 +68,25 @@ async def main():
 asyncio.run(main())
 ```
 
+## 连接已有服务
+
+未设置 `data_plane` 时，主 SDK 只管理实例。使用本版插件时，请安装上面固定的配套 SDK。较早的同版本源码可能缺少插件初始化接口。
+
+普通地域连接使用 `E2BPlugin()`。需要自定义地址时，在插件构造时填写以下非必填参数。只向自己确认的当前实例地址发送实例令牌。
+
+| 参数 | 类型 | 用途 |
+| --- | --- | --- |
+| `envd_url` | `str` | 命令、文件和健康检查的服务地址 |
+| `envd_direct_url` | `str` | 生成文件上传、下载链接的实例直连地址。使用共享网关时单独提供 |
+| `envd_version` | `str` | 回执缺少可识别版本时使用的实际服务版本，离线绑定不发送版本请求 |
+
+直接从 `agent_sandbox_e2b` 导入 `EntryInfo`、`WriteInfo`、`ConnectionConfig`、`VolumeConnectionConfig` 或 `get_signature`。使用实例时也可通过 `sb.connection_config` 取得当前连接的配置副本。
+
 ## 可用操作和限制
 
 - 可在客户端、`Sandbox.create` 或按 ID 的 `Sandbox.connect` 上传入 `data_plane=E2BPlugin()`。单次选择优先于客户端设置。显式传 `None` 可以只操作控制接口。异步入口相同。
 - 一台实例可以有多个独立对象。对当前对象执行 `sb.connect()` 会沿用插件并更新连接信息。重新从 `sb` 获取 `files`、`commands`、`pty`、`git` 等子对象。
-- `sb.is_running()` 检查 envd 健康。服务不可用时，仍可以用控制方法查询或释放实例。当回执缺少可识别的 envd 版本且已有可信地址及实例令牌时，SDK 会尝试从 `/health` 响应头取得版本。如果插件仍缺少已确认的路由、envd 版本或所需令牌，数据访问会抛出 `DataConnectionUnavailable`。请保留实例 ID，无需重建。
+- `sb.is_running()` 检查 envd 健康。服务不可用时，仍可以用控制方法查询或释放实例。当回执缺少可识别的 envd 版本且已有可信地址及实例令牌时，插件会尝试从 `/health` 响应头取得版本。如果插件仍缺少已确认的路由、envd 版本或所需令牌，数据访问会抛出 `DataConnectionUnavailable`。请保留实例 ID，无需重建。
 - `sb.upload_url()` 和 `sb.download_url()` 需要实例直连地址。签名链接可能还需要实例访问令牌。请勿记录链接、令牌或完整回执。
 - 文件和命令能力取决于模板中的 envd 版本。Git 需要模板中已安装 Git，MCP 需要模板中运行相应网关。`sb.get_mcp_url()` 只生成地址，`sb.get_mcp_token()` 尝试读取网关令牌文件。
 - 如果模板内只有 execd 或自己的业务服务，请选择对应的客户端实现。插件不会切换协议、安装服务或执行额外的云端连接。

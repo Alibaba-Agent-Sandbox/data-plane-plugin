@@ -211,11 +211,11 @@ def test_public_roundtrip(peer, asynchronous, monkeypatch):
 
 
 def test_explicit_plugin_does_not_leak_to_control_only_handles(peer):
-    client = cloud(peer, data_plane=None)
+    client = cloud(peer)
     control = client.Sandbox.create(template_id="base", team_id="team")
     assert not hasattr(control, "files")
-    with client.Sandbox.connect(control.sandbox_id, team_id="team", data_plane=E2BPlugin(),
-                                envd_url=peer.origin, envd_direct_url=peer.origin) as attached:
+    with client.Sandbox.connect(control.sandbox_id, team_id="team",
+                                data_plane=E2BPlugin(envd_url=peer.origin, envd_direct_url=peer.origin)) as attached:
         assert attached.is_running() and not hasattr(control, "commands")
     assert [row[0] for row in peer.calls] == ["POST", "POST", "GET"]
     control.kill()
@@ -224,8 +224,8 @@ def test_explicit_plugin_does_not_leak_to_control_only_handles(peer):
 @pytest.mark.parametrize("envd", [True, False])
 def test_missing_service_or_unconfirmed_route_keeps_control_handle(peer, envd):
     peer.envd = envd
-    client = cloud(peer, data_plane=E2BPlugin())
-    sb = client.Sandbox.create(template_id="base", team_id="team", envd_url=None if envd else peer.origin)
+    client = cloud(peer, data_plane=E2BPlugin(envd_url=None if envd else peer.origin))
+    sb = client.Sandbox.create(template_id="base", team_id="team")
     with pytest.raises(DataConnectionUnavailable, match="envd_url" if envd else "envd_version"):
         _ = sb.files
     assert sb.sandbox_id == "owned"

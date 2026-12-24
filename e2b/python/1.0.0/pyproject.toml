@@ -13,6 +13,7 @@ license-files = ["LICENSE"]
 dependencies = [
     "agent-sandbox-python-sdk>=0.0.1",
     "e2b==2.51.0",
+    "httpx[socks]>=0.27,<1",
     "packaging>=24.1",
     "pyqwest>=0.10,<0.11",
 ]
@@ -32,4 +33,4 @@ testpaths = ["tests"]
 addopts = "--import-mode=importlib"
 
 [tool.uv.sources]
-agent-sandbox-python-sdk = { git = "https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git", rev = "1e210e38bd6cbf600352fe57550d0016728cac4d" }
+agent-sandbox-python-sdk = { git = "https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git", rev = "d53334a1e7570030b16141f35106660a20484b2e" }
