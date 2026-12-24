@@ -33,4 +33,4 @@ testpaths = ["tests"]
 addopts = "--import-mode=importlib"
 
 [tool.uv.sources]
-agent-sandbox-python-sdk = { git = "https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git", rev = "d53334a1e7570030b16141f35106660a20484b2e" }
+agent-sandbox-python-sdk = { git = "https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git", rev = "e3a4c6be1853969c3df3a1db418e67da7bd34949" }

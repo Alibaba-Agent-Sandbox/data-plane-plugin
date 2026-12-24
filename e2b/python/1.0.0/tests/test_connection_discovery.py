@@ -151,6 +151,20 @@ def test_create_and_reconnect_return_working_native_files(gateway, mode, reporte
 
 
 @pytest.mark.parametrize("mode", ["sync", "async"])
+def test_bound_reconnect_limits_version_probe_without_changing_data_default(gateway, mode):
+    async def run():
+        sb = await call(resource(mode).connect, gateway.sandbox_id, team_id="team", request_timeout=3)
+        for timeout in (0.02, 0, None):
+            assert await call(sb.connect, request_timeout=timeout) is sb
+            assert sb.connection_config.request_timeout == 3
+        assert bytes(await call(sb.files.read, "/out", format="bytes")) == b"from-instance"
+
+    asyncio.run(run())
+    probes = [req for req, _ in gateway.calls if req.url.path == "/health"]
+    assert [req.extensions["timeout"]["read"] for req in probes] == [3, 0.02, 5, 3]
+
+
+@pytest.mark.parametrize("mode", ["sync", "async"])
 def test_older_envd_preserves_native_version_gate(gateway, mode):
     gateway.health = 200, {"X-Envd-Version": "0.5.1"}
 

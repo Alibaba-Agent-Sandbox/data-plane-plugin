@@ -2,9 +2,9 @@
 
 Keep each package under `<protocol>/<language>/<plugin-version>/`. A version identifies the plugin distribution. The host SDK and the service protocol have separate versions.
 
-Use the [public Python extension API](https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk/blob/d53334a1e7570030b16141f35106660a20484b2e/docs/client-options.md#为沙箱选择数据面插件). A plugin provides a sync and an async handle class plus two local constructors. Both constructors are ordinary functions. The async constructor returns a client with async operations. Use the connection for the current sandbox only and release local resources through `close` or `aclose` if needed.
+Use the [public Python extension API](https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk/blob/e3a4c6be1853969c3df3a1db418e67da7bd34949/docs/client-options.md#为沙箱选择数据面插件). A plugin provides a sync and an async handle class plus two local constructors. Both constructors are ordinary functions. The async constructor returns a client with async operations. Use the connection for the current sandbox only and release local resources through `close` or `aclose` if needed.
 
-The default `access="traffic"` passes the business credential only for a verified route. The instance protocol uses `access="instance"` to receive the separate instance credential. An optional `prepare` or `prepare_async` hook runs once after a successful remote create or connect. It may return a new connection with a refined `service_version`. Keep the handle usable for cleanup on failure. Local binding and option views skip this remote preparation.
+The default `access="traffic"` passes the business credential only for a verified route. The instance protocol uses `access="instance"` to receive the separate instance credential. An optional `prepare` or `prepare_async` hook runs once after a successful remote create or connect. It receives the timeout for the current call and may return a new connection with a refined `service_version`. A bound reconnect preserves the timeout for future data requests. Keep the handle usable for cleanup on failure. Local binding and option views skip this remote preparation.
 
 A template can expose just its business service. The following example provides a report URL without adding a file or command interface.
 

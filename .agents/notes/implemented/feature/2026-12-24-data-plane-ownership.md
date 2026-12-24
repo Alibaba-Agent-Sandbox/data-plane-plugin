@@ -12,7 +12,7 @@ The Python E2B 1.0.0 package owns version discovery, protocol configuration, fil
 
 ## API Design
 
-E2BPlugin accepts optional envd_url, envd_direct_url and envd_version. Use the verified route or explicit addresses. Resolve version from the receipt, explicit fallback or a bounded health read. Offline bindings perform no read. Each handle and view gets a fresh lazy session.
+E2BPlugin accepts optional envd_url, envd_direct_url and envd_version. Use the verified route or explicit addresses. Resolve version from the receipt, explicit fallback or a bounded health read. A bound reconnect applies its per-call timeout to the version probe, capped at five seconds. Future data requests retain their configured default. Offline bindings perform no read. Each handle and view gets a fresh lazy session.
 
 ## Alternatives considered
 

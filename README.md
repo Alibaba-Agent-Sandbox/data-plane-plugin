@@ -13,7 +13,7 @@
 进入本仓库根目录，使用新的 Python 虚拟环境安装配套的 SDK 源码和插件。选用含有插件接口的 SDK `0.0.1` 分支提交。实例管理需要支持 Sandbox `2026-12-15` 的地域和已授权的 RAM 身份。
 
 ```bash
-python -m pip install "agent-sandbox-python-sdk @ git+https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git@d53334a1e7570030b16141f35106660a20484b2e" ./e2b/python/1.0.0
+python -m pip install "agent-sandbox-python-sdk @ git+https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git@e3a4c6be1853969c3df3a1db418e67da7bd34949" ./e2b/python/1.0.0
 python -c "from agent_sandbox_e2b import E2BPlugin; print(E2BPlugin.__name__)"
 ```
 
