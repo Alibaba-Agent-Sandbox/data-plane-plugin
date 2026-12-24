@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-用同一套 Agent Sandbox SDK 创建、连接和释放实例。模板中运行的业务服务决定可以使用哪些操作，应用在本地选择匹配的插件。每个沙箱对象使用一个插件。
+用同一套 Agent Sandbox SDK 创建、连接和释放实例。模板中运行的业务服务决定可以使用哪些操作，应用在本地选择匹配的插件。每个沙箱对象最多选一个插件。安装后需要显式选择插件，未选择时只提供控制操作。
 
 | 模板服务 | 语言 | 插件版本 | Python 入口 | 能力 |
 | --- | --- | --- | --- | --- |
@@ -13,7 +13,7 @@
 进入本仓库根目录，使用新的 Python 虚拟环境安装配套的 SDK 源码和插件。选用含有插件接口的 SDK `0.0.1` 分支提交。实例管理需要支持 Sandbox `2026-12-15` 的地域和已授权的 RAM 身份。
 
 ```bash
-python -m pip install "agent-sandbox-python-sdk @ git+https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git@1e210e38bd6cbf600352fe57550d0016728cac4d" ./e2b/python/1.0.0
+python -m pip install "agent-sandbox-python-sdk @ git+https://github.com/Alibaba-Agent-Sandbox/agent-sandbox-python-sdk.git@e3a4c6be1853969c3df3a1db418e67da7bd34949" ./e2b/python/1.0.0
 python -c "from agent_sandbox_e2b import E2BPlugin; print(E2BPlugin.__name__)"
 ```
 
